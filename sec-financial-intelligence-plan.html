@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SEC Financial Intelligence Platform — Simple Guide &amp; System Design</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f5f5f7;
+      --ink: #1d1d1f;
+      --ink-secondary: #515154;
+      --ink-tertiary: #86868b;
+      --line: rgba(0, 0, 0, 0.08);
+      --line-strong: rgba(0, 0, 0, 0.14);
+      --blue: #0071e3;
+      --blue-soft: #eef6ff;
+      --green: #1d8a3c;
+      --green-soft: #edf9f0;
+      --amber: #b25e09;
+      --amber-soft: #fff6eb;
+      --red: #c92a2a;
+      --red-soft: #fff0f0;
+      --radius-sm: 10px;
+      --radius-md: 18px;
+      --radius-lg: 24px;
+      --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      --font-text: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-text);
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      font-size: 15.5px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sticky Frosted Nav */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-title {
+      font-family: var(--font-display);
+      font-weight: 600;
+      font-size: 0.95rem;
+      letter-spacing: -0.015em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.35rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-links a {
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--ink);
+    }
+
+    .wrap {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 4.25rem 0 3rem;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero-kicker {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 0.6rem;
+    }
+
+    .hero h1 {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4.2vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.035em;
+      line-height: 1.09;
+      max-width: 24ch;
+      margin-bottom: 1rem;
+    }
+
+    .hero-lead {
+      font-size: 1.08rem;
+      color: var(--ink-secondary);
+      max-width: 64ch;
+      margin-bottom: 2rem;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .summary-cell {
+      background: var(--bg);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .summary-cell .label {
+      font-size: 0.76rem;
+      color: var(--ink-tertiary);
+      margin-bottom: 0.2rem;
+    }
+
+    .summary-cell .val {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .summary-cell .sub {
+      font-size: 0.8rem;
+      color: var(--ink-secondary);
+      margin-top: 0.15rem;
+    }
+
+    /* Sections */
+    section {
+      padding: 3.4rem 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    .section-head {
+      margin-bottom: 1.65rem;
+    }
+
+    .section-head h2 {
+      font-family: var(--font-display);
+      font-size: 1.65rem;
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      margin-bottom: 0.35rem;
+    }
+
+    .section-head p {
+      color: var(--ink-secondary);
+      font-size: 0.96rem;
+      max-width: 66ch;
+    }
+
+    /* Diagram Frame */
+    .diagram-frame {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 1.6rem;
+      overflow-x: auto;
+    }
+
+    .diagram-frame svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      min-width: 680px;
+    }
+
+    .svg-node {
+      cursor: pointer;
+    }
+
+    .svg-node:hover rect.node-bg {
+      stroke: #0071e3;
+      stroke-width: 1.75;
+    }
+
+    .inspector {
+      margin-top: 1.15rem;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.4rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .inspector h3 {
+      font-family: var(--font-display);
+      font-size: 1.02rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .inspector p {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      max-width: 72ch;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 500;
+      background: var(--surface);
+      color: var(--ink-secondary);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .pill.blue {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: rgba(0, 113, 227, 0.2);
+    }
+
+    .pill.green {
+      background: var(--green-soft);
+      color: var(--green);
+      border-color: rgba(29, 138, 60, 0.2);
+    }
+
+    /* Tech Stack Cards Grid */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+
+    .stack-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1.35rem 1.45rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .stack-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .stack-name {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .stack-role {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--blue);
+    }
+
+    .stack-card p {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .stack-why {
+      margin-top: 0.25rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.86rem;
+      color: var(--ink);
+    }
+
+    .stack-why strong {
+      font-weight: 600;
+    }
+
+    /* Two-column layout */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    /* Plain Step Cards */
+    .steps-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 1.25rem;
+    }
+
+    .mini-card {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1.2rem 1.3rem;
+    }
+
+    .mini-card .num {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--blue);
+      margin-bottom: 0.3rem;
+    }
+
+    .mini-card h3 {
+      font-family: var(--font-display);
+      font-size: 0.98rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .mini-card p {
+      font-size: 0.87rem;
+      color: var(--ink-secondary);
+    }
+
+    /* Segmented Tabs for Build Phases */
+    .segmented {
+      display: inline-flex;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      font-family: var(--font-text);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn:hover {
+      color: var(--ink);
+    }
+
+    .seg-btn.active {
+      background: var(--bg);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .phase-view {
+      display: none;
+    }
+
+    .phase-view.active {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    .plain-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1.45rem;
+    }
+
+    .plain-box h3 {
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0.55rem 0 0.45rem;
+    }
+
+    .plain-box p {
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      margin-bottom: 0.9rem;
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: grid;
+      gap: 0.65rem;
+    }
+
+    .bullet-list li {
+      padding-left: 1.25rem;
+      position: relative;
+      font-size: 0.89rem;
+      color: var(--ink-secondary);
+    }
+
+    .bullet-list li::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--blue);
+      position: absolute;
+      left: 0;
+      top: 0.58rem;
+    }
+
+    .bullet-list strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Budget Calculator */
+    .slider-group {
+      display: grid;
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 0.3rem;
+    }
+
+    .slider-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+    }
+
+    .meter-track {
+      height: 8px;
+      background: rgba(0, 0, 0, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 0.6rem;
+    }
+
+    .meter-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .meter-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .note-box {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 1.15rem 1.25rem;
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+    }
+
+    .note-box strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 0.25rem;
+      font-weight: 600;
+    }
+
+    footer {
+      padding: 2rem 0 3.5rem;
+      border-top: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--ink-tertiary);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 860px) {
+      .summary-strip,
+      .stack-grid,
+      .steps-row,
+      .two-col,
+      .phase-view.active,
+      .inspector {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="nav">
+    <div class="nav-inner">
+      <div class="nav-title">SEC Financial Intelligence Platform</div>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#big-picture">Big Picture</a>
+        <a href="#tech-stack">Why Each Tool</a>
+        <a href="#data-fetch">How Data Is Fetched</a>
+        <a href="#ai-thinking">How AI Thinks</a>
+        <a href="#website-flow">How the Website Works</a>
+        <a href="#roadmap">Build Steps</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+
+    <!-- HERO -->
+    <div class="hero">
+      <div class="hero-kicker">Plain-English System Blueprint</div>
+      <h1>How our AI Financial Research Website works.</h1>
+      <p class="hero-lead">
+        Every public US company (like Apple, Tesla, Microsoft, or NVIDIA) files huge 150-page reports with the US government. Our website automatically collects those reports, cleans up the numbers, stores them safely, and lets you ask an AI analyst questions in plain English — with proof from the exact report.
+      </p>
+
+      <div class="summary-strip">
+        <div class="summary-cell">
+          <div class="label">What It Does</div>
+          <div class="val">Smart Company Research</div>
+          <div class="sub">Charts, insider trades &amp; AI Q&amp;A</div>
+        </div>
+        <div class="summary-cell">
+          <div class="label">Where Data Comes From</div>
+          <div class="val">SEC-API.io + SEC.gov</div>
+          <div class="sub">Official US company filings</div>
+        </div>
+        <div class="summary-cell">
+          <div class="label">How AI Stays Honest</div>
+          <div class="val">Open-Book Exam (RAG)</div>
+          <div class="sub">Reads exact pages before replying</div>
+        </div>
+        <div class="summary-cell">
+          <div class="label">Cost to Start</div>
+          <div class="val">$0 Free Tier</div>
+          <div class="sub">100 free calls to test everything</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. THE BIG PICTURE -->
+    <section id="big-picture">
+      <div class="section-head">
+        <h2>1. The Overall System Design (5 Simple Parts)</h2>
+        <p>Think of the whole platform like a modern research office. Click any box in the diagram below to see what that part does in plain English.</p>
+      </div>
+
+      <div class="diagram-frame">
+        <svg viewBox="0 0 1000 245" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Five-part plain English system design diagram">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#86868b"/>
+            </marker>
+          </defs>
+
+          <line x1="184" y1="106" x2="212" y2="106" stroke="#86868b" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="384" y1="106" x2="412" y2="106" stroke="#86868b" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="584" y1="106" x2="612" y2="106" stroke="#86868b" stroke-width="1.5" marker-end="url(#arr)"/>
+          <line x1="784" y1="106" x2="812" y2="106" stroke="#86868b" stroke-width="1.5" marker-end="url(#arr)"/>
+
+          <!-- Fallback line -->
+          <path d="M 96 184 L 96 218 L 296 218 L 296 182" stroke="#0071e3" stroke-width="1.25" stroke-dasharray="4 4" fill="none" marker-end="url(#arr)"/>
+          <text x="196" y="210" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#0071e3">Backup: Free Official SEC.gov Library</text>
+
+          <!-- 1 -->
+          <g class="svg-node active" data-layer="collect" tabindex="0">
+            <rect class="node-bg" x="12" y="30" width="170" height="150" rx="16" fill="#eef6ff" stroke="#0071e3" stroke-width="2"/>
+            <text x="28" y="56" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#0071e3">PART 1</text>
+            <text x="28" y="80" font-family="-apple-system, sans-serif" font-size="15" font-weight="600" fill="#1d1d1f">Data Collector</text>
+            <text x="28" y="102" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">Grabs official company</text>
+            <text x="28" y="119" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">reports &amp; insider trades</text>
+            <rect x="28" y="140" width="138" height="24" rx="8" fill="#ffffff" stroke="rgba(0,0,0,0.08)"/>
+            <text x="97" y="156" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="500" fill="#1d1d1f">SEC-API.io</text>
+          </g>
+
+          <!-- 2 -->
+          <g class="svg-node" data-layer="clean" tabindex="0">
+            <rect class="node-bg" x="214" y="30" width="170" height="150" rx="16" fill="#ffffff" stroke="rgba(0,0,0,0.12)" stroke-width="1.25"/>
+            <text x="230" y="56" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#86868b">PART 2</text>
+            <text x="230" y="80" font-family="-apple-system, sans-serif" font-size="15" font-weight="600" fill="#1d1d1f">Data Cleaner</text>
+            <text x="230" y="102" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">Tidies messy numbers</text>
+            <text x="230" y="119" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">&amp; cuts text into pages</text>
+            <rect x="230" y="140" width="138" height="24" rx="8" fill="#f5f5f7"/>
+            <text x="299" y="156" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="500" fill="#1d1d1f">Python + Pandas</text>
+          </g>
+
+          <!-- 3 -->
+          <g class="svg-node" data-layer="store" tabindex="0">
+            <rect class="node-bg" x="414" y="30" width="170" height="150" rx="16" fill="#ffffff" stroke="rgba(0,0,0,0.12)" stroke-width="1.25"/>
+            <text x="430" y="56" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#86868b">PART 3</text>
+            <text x="430" y="80" font-family="-apple-system, sans-serif" font-size="15" font-weight="600" fill="#1d1d1f">Filing Cabinet</text>
+            <text x="430" y="102" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">Saves clean tables &amp;</text>
+            <text x="430" y="119" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">searchable paragraphs</text>
+            <rect x="430" y="140" width="138" height="24" rx="8" fill="#f5f5f7"/>
+            <text x="499" y="156" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="500" fill="#1d1d1f">PostgreSQL</text>
+          </g>
+
+          <!-- 4 -->
+          <g class="svg-node" data-layer="brain" tabindex="0">
+            <rect class="node-bg" x="614" y="30" width="170" height="150" rx="16" fill="#ffffff" stroke="rgba(0,0,0,0.12)" stroke-width="1.25"/>
+            <text x="630" y="56" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#86868b">PART 4</text>
+            <text x="630" y="80" font-family="-apple-system, sans-serif" font-size="15" font-weight="600" fill="#1d1d1f">AI Analyst Brain</text>
+            <text x="630" y="102" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">Reads relevant pages</text>
+            <text x="630" y="119" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">&amp; answers with proof</text>
+            <rect x="630" y="140" width="138" height="24" rx="8" fill="#f5f5f7"/>
+            <text x="699" y="156" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="500" fill="#1d1d1f">LLM + RAG</text>
+          </g>
+
+          <!-- 5 -->
+          <g class="svg-node" data-layer="website" tabindex="0">
+            <rect class="node-bg" x="814" y="30" width="174" height="150" rx="16" fill="#ffffff" stroke="rgba(0,0,0,0.12)" stroke-width="1.25"/>
+            <text x="830" y="56" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#86868b">PART 5</text>
+            <text x="830" y="80" font-family="-apple-system, sans-serif" font-size="15" font-weight="600" fill="#1d1d1f">Your Website</text>
+            <text x="830" y="102" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">Clean charts, company</text>
+            <text x="830" y="119" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">comparisons &amp; AI chat</text>
+            <rect x="830" y="140" width="142" height="24" rx="8" fill="#f5f5f7"/>
+            <text x="901" y="156" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="500" fill="#1d1d1f">FastAPI + Next.js</text>
+          </g>
+        </svg>
+
+        <div class="inspector">
+          <div>
+            <h3 id="ins-title">Part 1 · Data Collector (SEC-API.io)</h3>
+            <p id="ins-desc">Instead of visiting the government website and downloading hundreds of messy files by hand, SEC-API.io acts like a courier that delivers the exact company report, profit numbers, or executive stock trades straight to our program in seconds.</p>
+          </div>
+          <span class="pill blue" id="ins-pill">Job: Fetch Official Data</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TECH STACK ROLES (WHY USE WHAT) -->
+    <section id="tech-stack">
+      <div class="section-head">
+        <h2>2. Tech Stack Roles — What Each Tool Does &amp; Why We Chose It</h2>
+        <p>Every tool has one clear job. Here is what each piece does in everyday terms and why it is the right choice for this project.</p>
+      </div>
+
+      <div class="stack-grid">
+        <div class="stack-card">
+          <div class="stack-top">
+            <span class="stack-name">SEC-API.io (+ Official SEC.gov)</span>
+            <span class="stack-role">The Library Courier</span>
+          </div>
+          <p>Fetches official US company filings: annual reports (10-K), quarterly reports (10-Q), and executive stock buys/sells (Form 4).</p>
+          <div class="stack-why"><strong>Why use it?</strong> Raw government files are hard to read with code. SEC-API.io hands us ready-to-use numbers and clean text sections, saving weeks of work. We use the free SEC.gov API as a zero-cost backup.</div>
+        </div>
+
+        <div class="stack-card">
+          <div class="stack-top">
+            <span class="stack-name">Python + Pandas</span>
+            <span class="stack-role">The Accountant &amp; Organizer</span>
+          </div>
+          <p>Takes the raw data we downloaded, fixes inconsistent labels (for example, Apple might call it "Net Sales" while another company calls it "Revenue"), and calculates growth and margins.</p>
+          <div class="stack-why"><strong>Why use it?</strong> Python + Pandas is the gold standard for cleaning financial data and preparing text for AI — fast to write and easy to verify.</div>
+        </div>
+
+        <div class="stack-card">
+          <div class="stack-top">
+            <span class="stack-name">PostgreSQL (+ pgvector)</span>
+            <span class="stack-role">The Smart Filing Cabinet</span>
+          </div>
+          <p>Stores two things in one place: (1) neat spreadsheets of revenue, profit, and insider trades, and (2) searchable pieces of report text for the AI.</p>
+          <div class="stack-why"><strong>Why use it?</strong> Once we save a report in PostgreSQL, we never have to pay or spend API calls to download it again. Adding <code>pgvector</code> means we don't need a second separate AI database.</div>
+        </div>
+
+        <div class="stack-card">
+          <div class="stack-top">
+            <span class="stack-name">LLM + RAG (+ MCP Server)</span>
+            <span class="stack-role">The AI Financial Analyst</span>
+          </div>
+          <p>Reads the exact paragraphs from a company's report and writes clear summaries, risk explanations, and side-by-side comparisons in plain English.</p>
+          <div class="stack-why"><strong>Why use it?</strong> Normal AI chatbots can guess or make up numbers. RAG forces the AI to read the real filing first and show you which section it quoted.</div>
+        </div>
+
+        <div class="stack-card">
+          <div class="stack-top">
+            <span class="stack-name">FastAPI (Backend Server)</span>
+            <span class="stack-role">The Secure Waiter</span>
+          </div>
+          <p>Sits in the middle. When you click something on the website, FastAPI safely fetches the numbers from PostgreSQL or asks the AI for an answer, then sends the result back.</p>
+          <div class="stack-why"><strong>Why use it?</strong> It keeps your secret API keys and database passwords hidden on the server so nobody inspecting the website in their browser can steal them.</div>
+        </div>
+
+        <div class="stack-card">
+          <div class="stack-top">
+            <span class="stack-name">Next.js + VPS + Docker + Caddy</span>
+            <span class="stack-role">The Website &amp; 24/7 Computer</span>
+          </div>
+          <p><strong>Next.js</strong> builds the clean pages and charts you see. <strong>Docker</strong> packs all our tools neatly onto one affordable rented server (<strong>VPS</strong>), and <strong>Caddy</strong> adds the secure HTTPS padlock automatically.</p>
+          <div class="stack-why"><strong>Why use it?</strong> Fast, professional user experience on the frontend, and simple, predictable low-cost hosting on a single server.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. HOW DATA WILL BE FETCHED -->
+    <section id="data-fetch">
+      <div class="section-head">
+        <h2>3. How Data Will Be Fetched (Without Wasting Free Calls)</h2>
+        <p>Because the free plan gives you 100 API calls, our system follows a strict "check our own cabinet first" rule so every report is downloaded only once.</p>
+      </div>
+
+      <div class="diagram-frame">
+        <svg viewBox="0 0 1000 220" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How data is fetched and cached diagram">
+          <defs>
+            <marker id="d-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#86868b"/>
+            </marker>
+          </defs>
+
+          <!-- Step 1 -->
+          <rect x="14" y="64" width="166" height="92" rx="14" fill="#ffffff" stroke="rgba(0,0,0,0.12)" stroke-width="1.25"/>
+          <text x="28" y="92" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1d1d1f">1. Pick a Company</text>
+          <text x="28" y="114" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">Example: Apple (AAPL)</text>
+          <text x="28" y="132" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">Latest Annual Report</text>
+
+          <line x1="180" y1="110" x2="210" y2="110" stroke="#86868b" stroke-width="1.5" marker-end="url(#d-arr)"/>
+
+          <!-- Step 2: Decision -->
+          <rect x="212" y="64" width="176" height="92" rx="14" fill="#eef6ff" stroke="#0071e3" stroke-width="1.5"/>
+          <text x="228" y="92" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0071e3">2. Check Our Cabinet</text>
+          <text x="228" y="114" font-family="-apple-system, sans-serif" font-size="11.5" fill="#1d1d1f">Do we already have</text>
+          <text x="228" y="132" font-family="-apple-system, sans-serif" font-size="11.5" fill="#1d1d1f">this exact report?</text>
+
+          <!-- YES path (top) -->
+          <path d="M 300 64 L 300 26 L 800 26 L 800 62" stroke="#1d8a3c" stroke-width="1.5" fill="none" marker-end="url(#d-arr)"/>
+          <rect x="490" y="14" width="168" height="22" rx="11" fill="#edf9f0" stroke="rgba(29,138,60,0.25)"/>
+          <text x="574" y="29" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" font-weight="600" fill="#1d8a3c">YES → Reuse (0 API calls!)</text>
+
+          <!-- NO path (straight) -->
+          <line x1="388" y1="110" x2="432" y2="110" stroke="#86868b" stroke-width="1.5" marker-end="url(#d-arr)"/>
+          <text x="410" y="102" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#b25e09">NO</text>
+
+          <!-- Step 3 -->
+          <rect x="434" y="64" width="176" height="92" rx="14" fill="#ffffff" stroke="rgba(0,0,0,0.12)" stroke-width="1.25"/>
+          <text x="448" y="92" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1d1d1f">3. Fetch Once</text>
+          <text x="448" y="114" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">Pull financials + Risk &amp;</text>
+          <text x="448" y="132" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">Management sections</text>
+
+          <line x1="610" y1="110" x2="638" y2="110" stroke="#86868b" stroke-width="1.5" marker-end="url(#d-arr)"/>
+
+          <!-- Step 4 -->
+          <rect x="640" y="64" width="150" height="92" rx="14" fill="#ffffff" stroke="rgba(0,0,0,0.12)" stroke-width="1.25"/>
+          <text x="654" y="92" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1d1d1f">4. Clean &amp; Split</text>
+          <text x="654" y="114" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">Pandas aligns numbers</text>
+          <text x="654" y="132" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">&amp; cuts text into chunks</text>
+
+          <line x1="790" y1="110" x2="818" y2="110" stroke="#86868b" stroke-width="1.5" marker-end="url(#d-arr)"/>
+
+          <!-- Step 5 -->
+          <rect x="820" y="64" width="166" height="92" rx="14" fill="#edf9f0" stroke="rgba(29,138,60,0.35)" stroke-width="1.25"/>
+          <text x="834" y="92" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1d8a3c">5. Save Forever</text>
+          <text x="834" y="114" font-family="-apple-system, sans-serif" font-size="11.5" fill="#1d1d1f">Stored in PostgreSQL</text>
+          <text x="834" y="132" font-family="-apple-system, sans-serif" font-size="11.5" fill="#1d1d1f">Ready for instant use</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 4. HOW THE AI WILL THINK -->
+    <section id="ai-thinking">
+      <div class="section-head">
+        <h2>4. How the AI Will "Think" (The Open-Book Exam Method)</h2>
+        <p>If you ask a regular AI about a company's latest report, it might guess or use outdated memory. Instead, our system gives the AI an <strong>open-book exam</strong> called RAG (Retrieval-Augmented Generation).</p>
+      </div>
+
+      <div class="diagram-frame">
+        <svg viewBox="0 0 1000 185" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How the AI thinks step by step diagram">
+          <defs>
+            <marker id="ai-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#86868b"/>
+            </marker>
+          </defs>
+
+          <rect x="14" y="34" width="172" height="114" rx="14" fill="#ffffff" stroke="rgba(0,0,0,0.12)" stroke-width="1.25"/>
+          <text x="28" y="62" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1d1d1f">1. You Ask</text>
+          <text x="28" y="84" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">"What are Apple's</text>
+          <text x="28" y="101" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">biggest supply chain</text>
+          <text x="28" y="118" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">risks this year?"</text>
+
+          <line x1="186" y1="91" x2="214" y2="91" stroke="#86868b" stroke-width="1.5" marker-end="url(#ai-arr)"/>
+
+          <rect x="216" y="34" width="172" height="114" rx="14" fill="#ffffff" stroke="rgba(0,0,0,0.12)" stroke-width="1.25"/>
+          <text x="230" y="62" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1d1d1f">2. Understand Topic</text>
+          <text x="230" y="84" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">Turns your question</text>
+          <text x="230" y="101" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">into a "meaning</text>
+          <text x="230" y="118" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">fingerprint" (vector).</text>
+
+          <line x1="388" y1="91" x2="416" y2="91" stroke="#86868b" stroke-width="1.5" marker-end="url(#ai-arr)"/>
+
+          <rect x="418" y="34" width="176" height="114" rx="14" fill="#eef6ff" stroke="#0071e3" stroke-width="1.5"/>
+          <text x="432" y="62" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#0071e3">3. Find Exact Pages</text>
+          <text x="432" y="84" font-family="-apple-system, sans-serif" font-size="11.5" fill="#1d1d1f">Searches ONLY Apple's</text>
+          <text x="432" y="101" font-family="-apple-system, sans-serif" font-size="11.5" fill="#1d1d1f">saved report to pull the</text>
+          <text x="432" y="118" font-family="-apple-system, sans-serif" font-size="11.5" fill="#1d1d1f">6 best paragraphs.</text>
+
+          <line x1="594" y1="91" x2="622" y2="91" stroke="#86868b" stroke-width="1.5" marker-end="url(#ai-arr)"/>
+
+          <rect x="624" y="34" width="166" height="114" rx="14" fill="#ffffff" stroke="rgba(0,0,0,0.12)" stroke-width="1.25"/>
+          <text x="638" y="62" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1d1d1f">4. Read &amp; Reason</text>
+          <text x="638" y="84" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">AI reads those 6</text>
+          <text x="638" y="101" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">paragraphs with strict</text>
+          <text x="638" y="118" font-family="-apple-system, sans-serif" font-size="11.5" fill="#515154">"no guessing" rules.</text>
+
+          <line x1="790" y1="91" x2="818" y2="91" stroke="#86868b" stroke-width="1.5" marker-end="url(#ai-arr)"/>
+
+          <rect x="820" y="34" width="166" height="114" rx="14" fill="#edf9f0" stroke="rgba(29,138,60,0.35)" stroke-width="1.25"/>
+          <text x="834" y="62" font-family="-apple-system, sans-serif" font-size="12.5" font-weight="600" fill="#1d8a3c">5. Clear Answer</text>
+          <text x="834" y="84" font-family="-apple-system, sans-serif" font-size="11.5" fill="#1d1d1f">Plain-English summary</text>
+          <text x="834" y="101" font-family="-apple-system, sans-serif" font-size="11.5" fill="#1d1d1f">+ exact proof label:</text>
+          <text x="834" y="120" font-family="SF Mono, monospace" font-size="10" fill="#1d8a3c">[AAPL 10-K · Item 1A]</text>
+        </svg>
+      </div>
+
+      <div class="steps-row">
+        <div class="mini-card">
+          <div class="num">WHY IT'S ACCURATE</div>
+          <h3>No Making Things Up</h3>
+          <p>Because the AI is told to answer strictly from the retrieved paragraphs, it says "Not mentioned in this report" instead of inventing facts.</p>
+        </div>
+        <div class="mini-card">
+          <div class="num">WHY IT'S CHEAP</div>
+          <h3>No Full-Text API Needed</h3>
+          <p>The free SEC-API tier doesn't include Full-Text Search. Storing paragraphs in our own PostgreSQL database gives us even smarter search for free.</p>
+        </div>
+        <div class="mini-card">
+          <div class="num">BONUS POWER</div>
+          <h3>MCP Server Ready</h3>
+          <p>SEC-API's free plan also includes an MCP server, which lets AI agents directly look up fresh SEC filings whenever you want quick ad-hoc checks.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HOW THE WEBSITE WILL WORK -->
+    <section id="website-flow">
+      <div class="section-head">
+        <h2>5. How the Website Works When Someone Uses It</h2>
+        <p>From the moment a user opens the site in Chrome or Safari to seeing live charts, executive trades, and AI answers — while keeping every password safe.</p>
+      </div>
+
+      <div class="diagram-frame">
+        <svg viewBox="0 0 1000 225" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="How the website works behind the scenes diagram">
+          <defs>
+            <marker id="w-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#86868b"/>
+            </marker>
+          </defs>
+
+          <!-- User -->
+          <rect x="14" y="68" width="150" height="90" rx="14" fill="#ffffff" stroke="rgba(0,0,0,0.14)" stroke-width="1.25"/>
+          <text x="89" y="102" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#1d1d1f">You (Browser)</text>
+          <text x="89" y="122" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#515154">Clicks "Compare AAPL</text>
+          <text x="89" y="138" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#515154">&amp; NVDA" or asks AI</text>
+
+          <line x1="164" y1="113" x2="212" y2="113" stroke="#86868b" stroke-width="1.5" marker-end="url(#w-arr)"/>
+          <text x="188" y="102" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#1d8a3c">HTTPS</text>
+
+          <!-- Server Box -->
+          <rect x="214" y="18" width="772" height="190" rx="18" fill="#ffffff" stroke="rgba(0,0,0,0.14)" stroke-width="1.25"/>
+          <text x="234" y="42" font-family="-apple-system, sans-serif" font-size="11.5" font-weight="600" fill="#86868b">YOUR PRIVATE SERVER (VPS RUNNING DOCKER)</text>
+
+          <!-- Caddy -->
+          <rect x="234" y="70" width="132" height="86" rx="12" fill="#f5f5f7" stroke="rgba(0,0,0,0.08)"/>
+          <text x="300" y="104" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#1d1d1f">Caddy</text>
+          <text x="300" y="124" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#515154">Front Door &amp;</text>
+          <text x="300" y="140" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#515154">Security Padlock</text>
+
+          <!-- Next.js -->
+          <rect x="404" y="70" width="144" height="86" rx="12" fill="#f5f5f7" stroke="rgba(0,0,0,0.08)"/>
+          <text x="476" y="104" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#1d1d1f">Next.js</text>
+          <text x="476" y="124" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#515154">Draws Charts,</text>
+          <text x="476" y="140" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#515154">Tables &amp; Chat UI</text>
+
+          <!-- Vault -->
+          <rect x="586" y="54" width="380" height="136" rx="14" fill="#fff0f0" stroke="rgba(201,42,42,0.3)" stroke-dasharray="5 4"/>
+          <text x="602" y="74" font-family="-apple-system, sans-serif" font-size="10.5" font-weight="600" fill="#c92a2a">PRIVATE BACK ROOM (SECRET KEYS STAY HERE)</text>
+
+          <!-- FastAPI -->
+          <rect x="602" y="88" width="156" height="86" rx="12" fill="#ffffff" stroke="rgba(0,0,0,0.1)"/>
+          <text x="680" y="116" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#1d1d1f">FastAPI</text>
+          <text x="680" y="135" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#515154">Secure Waiter</text>
+          <text x="680" y="152" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#c92a2a">Holds SEC &amp; AI Keys</text>
+
+          <!-- Postgres -->
+          <rect x="794" y="88" width="156" height="86" rx="12" fill="#ffffff" stroke="rgba(0,0,0,0.1)"/>
+          <text x="872" y="116" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="13" font-weight="600" fill="#1d1d1f">PostgreSQL</text>
+          <text x="872" y="135" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="11" fill="#515154">Filing Cabinet</text>
+          <text x="872" y="152" text-anchor="middle" font-family="-apple-system, sans-serif" font-size="10.5" fill="#0071e3">Numbers + Text</text>
+
+          <line x1="366" y1="113" x2="402" y2="113" stroke="#86868b" stroke-width="1.5" marker-end="url(#w-arr)"/>
+          <line x1="548" y1="124" x2="600" y2="124" stroke="#86868b" stroke-width="1.5" marker-end="url(#w-arr)"/>
+          <line x1="758" y1="131" x2="792" y2="131" stroke="#86868b" stroke-width="1.5" marker-end="url(#w-arr)"/>
+        </svg>
+      </div>
+
+      <div class="steps-row">
+        <div class="mini-card">
+          <div class="num">PAGE 1</div>
+          <h3>Company Research</h3>
+          <p>Search Apple, NVIDIA, Microsoft, or Tesla to see clean revenue, profit, and cash flow charts pulled from our database in milliseconds.</p>
+        </div>
+        <div class="mini-card">
+          <div class="num">PAGE 2</div>
+          <h3>Insider Trading Feed</h3>
+          <p>See when company executives buy or sell their own company's stock (Forms 3, 4, and 5) in a simple timeline.</p>
+        </div>
+        <div class="mini-card">
+          <div class="num">PAGE 3</div>
+          <h3>AI Analyst Chat</h3>
+          <p>Ask questions about risks, growth, or compare two companies side-by-side and get answers linked to the real filing sections.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. STEP-BY-STEP BUILD PLAN & FREE QUOTA PLANNER -->
+    <section id="roadmap">
+      <div class="section-head">
+        <h2>6. How We Will Build It (4 Simple Phases)</h2>
+        <p>We build one small working piece at a time on the $0 free plan before spending money on upgrades.</p>
+      </div>
+
+      <div class="segmented" role="tablist" aria-label="Build phases">
+        <button class="seg-btn active" data-phase="p1" role="tab" aria-selected="true">Phase 1 · First Report</button>
+        <button class="seg-btn" data-phase="p2" role="tab" aria-selected="false">Phase 2 · Clean &amp; Save</button>
+        <button class="seg-btn" data-phase="p3" role="tab" aria-selected="false">Phase 3 · Add AI Brain</button>
+        <button class="seg-btn" data-phase="p4" role="tab" aria-selected="false">Phase 4 · Launch Website</button>
+      </div>
+
+      <div class="phase-view active" id="phase-p1">
+        <div class="plain-box">
+          <span class="pill green">Uses ~4 of your 100 free calls</span>
+          <h3>Phase 1: Download Apple's Latest Annual Report</h3>
+          <p>Before building any website screens, write a small Python script that talks to SEC-API.io and downloads Apple's latest 10-K report to your computer.</p>
+          <ul class="bullet-list">
+            <li><strong>Step 1:</strong> Sign up for the free SEC-API.io key (100 calls) and put it in a private <code>.env</code> file.</li>
+            <li><strong>Step 2:</strong> Ask SEC-API for Apple's newest 10-K filing link (1 call).</li>
+            <li><strong>Step 3:</strong> Pull Apple's financial statements as clean data (1 call) plus the "Risk Factors" and "Management Discussion" text (2 calls).</li>
+            <li><strong>Step 4:</strong> Save everything into a local folder so you can practice with it forever without calling the API again.</li>
+          </ul>
+        </div>
+        <div class="plain-box" style="background: var(--bg);">
+          <h3>Why start here?</h3>
+          <p>In under an hour, you prove that the data is real, accurate, and matches Apple's published numbers — with 96 free calls still left in your pocket.</p>
+        </div>
+      </div>
+
+      <div class="phase-view" id="phase-p2">
+        <div class="plain-box">
+          <span class="pill green">0 extra API calls needed</span>
+          <h3>Phase 2: Organize with Pandas &amp; Save in PostgreSQL</h3>
+          <p>Turn the raw downloaded files into a tidy, searchable database that can handle dozens of companies cleanly.</p>
+          <ul class="bullet-list">
+            <li><strong>Standardize names:</strong> Make sure every company's "Revenue", "Net Income", and "Cash Flow" use the same clean column names.</li>
+            <li><strong>Build 4 tables:</strong> Companies, Filings, Financial Numbers, and Executive Insider Trades.</li>
+            <li><strong>Prepare text for AI:</strong> Cut long text sections into short paragraphs and store their "meaning fingerprints" in <code>pgvector</code>.</li>
+          </ul>
+        </div>
+        <div class="plain-box" style="background: var(--bg);">
+          <h3>Why this matters</h3>
+          <p>Good data cleaning is the secret behind trustworthy charts. You also double-check your Pandas numbers against Apple's official PDF so you know your math is 100% right.</p>
+        </div>
+      </div>
+
+      <div class="phase-view" id="phase-p3">
+        <div class="plain-box">
+          <span class="pill blue">Open-Book AI + MCP</span>
+          <h3>Phase 3: Connect the AI Analyst</h3>
+          <p>Wire up the open-book RAG search so you can ask plain-English questions about any company in your database.</p>
+          <ul class="bullet-list">
+            <li><strong>Filter by company:</strong> When you ask about Apple, the search looks only inside Apple's saved paragraphs.</li>
+            <li><strong>Require proof:</strong> Tell the AI to cite the exact report and section (like <code>[AAPL 10-K · Item 1A]</code>) for every statement.</li>
+            <li><strong>Optional MCP shortcut:</strong> Connect SEC-API's free MCP server for quick ad-hoc research straight from your AI tools.</li>
+          </ul>
+        </div>
+        <div class="plain-box" style="background: var(--bg);">
+          <h3>What you can ask</h3>
+          <p>"Summarize Apple's top 3 risks this year", "How did services revenue grow compared to last year?", or "Compare NVIDIA's risks with Apple's."</p>
+        </div>
+      </div>
+
+      <div class="phase-view" id="phase-p4">
+        <div class="plain-box">
+          <span class="pill blue">Live on Your VPS</span>
+          <h3>Phase 4: Build the Next.js Website &amp; Go Live</h3>
+          <p>Put a clean, fast interface on top of your database and AI brain, then launch it on your VPS server.</p>
+          <ul class="bullet-list">
+            <li><strong>FastAPI bridge:</strong> Create simple endpoints for financials, insider trades, and AI questions.</li>
+            <li><strong>Next.js dashboard:</strong> Build the search bar, comparison charts, insider feed, and AI chat screen.</li>
+            <li><strong>One-command launch:</strong> Pack PostgreSQL, FastAPI, Next.js, and Caddy into Docker Compose on your VPS with automatic HTTPS.</li>
+          </ul>
+        </div>
+        <div class="plain-box" style="background: var(--bg);">
+          <h3>Security Rule #1</h3>
+          <p>Your <code>SEC_API_KEY</code> and AI keys stay locked inside FastAPI on the VPS — never inside the browser's JavaScript code.</p>
+        </div>
+      </div>
+
+      <!-- Free-Tier Calculator -->
+      <div class="two-col" style="margin-top: 2.25rem;">
+        <div class="plain-box">
+          <h3 style="margin-top: 0;">Free-Tier Budget Planner (100 Calls)</h3>
+          <p>Move the sliders to see how many companies you can load while staying completely free.</p>
+
+          <div class="slider-group">
+            <div class="slider-item">
+              <label for="sl-companies">
+                <span>Companies to test (e.g., AAPL, MSFT, NVDA, TSLA)</span>
+                <span id="val-companies">4</span>
+              </label>
+              <input type="range" id="sl-companies" min="1" max="10" value="4" />
+            </div>
+            <div class="slider-item">
+              <label for="sl-10k">
+                <span>Annual reports (10-K) per company (4 calls each)</span>
+                <span id="val-10k">2</span>
+              </label>
+              <input type="range" id="sl-10k" min="1" max="5" value="2" />
+            </div>
+            <div class="slider-item">
+              <label for="sl-insiders">
+                <span>Insider trading batches per company</span>
+                <span id="val-insiders">1</span>
+              </label>
+              <input type="range" id="sl-insiders" min="0" max="5" value="1" />
+            </div>
+            <div class="slider-item">
+              <label for="sl-buffer">
+                <span>Extra calls kept aside for testing</span>
+                <span id="val-buffer">20</span>
+              </label>
+              <input type="range" id="sl-buffer" min="0" max="40" value="20" />
+            </div>
+          </div>
+
+          <div class="meter-track">
+            <div class="meter-fill" id="meter-fill" style="width: 56%;"></div>
+          </div>
+          <div class="meter-row">
+            <span id="meter-total">56 / 100 free calls</span>
+            <span id="meter-verdict" style="color: var(--green);">Fits in Free Plan</span>
+          </div>
+        </div>
+
+        <div class="plain-box">
+          <h3 style="margin-top: 0;">When Should You Pay?</h3>
+          <p>Simple rules so you don't waste money early:</p>
+          <ul class="bullet-list" style="margin-bottom: 1.1rem;">
+            <li><strong>Start Free ($0 · 100 calls):</strong> Enough to build and test the whole platform on 2–4 major companies.</li>
+            <li><strong>Personal &amp; Startups ($49/mo):</strong> Upgrade only when you want daily automatic updates for dozens of companies.</li>
+            <li><strong>Official SEC.gov ($0):</strong> Free forever for basic bulk data if you don't mind writing extra cleanup code.</li>
+          </ul>
+          <div class="note-box">
+            <strong>Best Next Step</strong>
+            Start with Phase 1: write the small Python script to fetch Apple's latest 10-K report using just 4 of your 100 free calls.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>AI-Powered SEC Financial Intelligence Platform · Simple Technical Guide</span>
+      <span>December 12, 2026</span>
+    </footer>
+
+  </main>
+
+  <script>
+    const layers = {
+      collect: {
+        title: "Part 1 · Data Collector (SEC-API.io)",
+        desc: "Instead of visiting the government website and downloading hundreds of messy files by hand, SEC-API.io acts like a courier that delivers the exact company report, profit numbers, or executive stock trades straight to our program in seconds.",
+        pill: "Job: Fetch Official Data"
+      },
+      clean: {
+        title: "Part 2 · Data Cleaner (Python + Pandas)",
+        desc: "Raw company reports are messy and different companies use different labels for the same numbers. Python + Pandas acts like an accountant: it lines up every year's revenue, profit, and cash flow into neat tables and cuts long text into readable paragraphs.",
+        pill: "Job: Clean & Organize"
+      },
+      store: {
+        title: "Part 3 · Smart Filing Cabinet (PostgreSQL + pgvector)",
+        desc: "Saves all the neat financial tables, insider trade records, and searchable report paragraphs in one safe database. Once a report is saved here, we never have to download it again.",
+        pill: "Job: Save & Search Fast"
+      },
+      brain: {
+        title: "Part 4 · AI Analyst Brain (LLM + RAG)",
+        desc: "Works like an open-book exam. When you ask a question, it pulls the exact matching paragraphs from our filing cabinet, reads them, and writes a plain-English answer with proof of which section it read.",
+        pill: "Job: Read & Explain"
+      },
+      website: {
+        title: "Part 5 · Your Website (FastAPI + Next.js on VPS)",
+        desc: "Next.js draws the clean website with charts, company comparisons, and an AI chat box. FastAPI sits behind it as a secure waiter so your secret API keys never touch the user's browser.",
+        pill: "Job: Show Results Safely"
+      }
+    };
+
+    const nodes = document.querySelectorAll(".svg-node");
+    const insTitle = document.getElementById("ins-title");
+    const insDesc = document.getElementById("ins-desc");
+    const insPill = document.getElementById("ins-pill");
+
+    function selectNode(node) {
+      nodes.forEach(n => {
+        const r = n.querySelector("rect.node-bg");
+        if (r) {
+          r.setAttribute("fill", "#ffffff");
+          r.setAttribute("stroke", "rgba(0,0,0,0.12)");
+          r.setAttribute("stroke-width", "1.25");
+        }
+      });
+      const r = node.querySelector("rect.node-bg");
+      if (r) {
+        r.setAttribute("fill", "#eef6ff");
+        r.setAttribute("stroke", "#0071e3");
+        r.setAttribute("stroke-width", "2");
+      }
+      const info = layers[node.dataset.layer];
+      if (info) {
+        insTitle.textContent = info.title;
+        insDesc.textContent = info.desc;
+        insPill.textContent = info.pill;
+      }
+    }
+
+    nodes.forEach(n => {
+      n.addEventListener("click", () => selectNode(n));
+      n.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectNode(n);
+        }
+      });
+    });
+
+    // Phase Tabs
+    const segBtns = document.querySelectorAll(".seg-btn");
+    const phaseViews = document.querySelectorAll(".phase-view");
+
+    segBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        segBtns.forEach(b => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        phaseViews.forEach(v => v.classList.remove("active"));
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        document.getElementById("phase-" + btn.dataset.phase).classList.add("active");
+      });
+    });
+
+    // Budget Planner
+    const slCompanies = document.getElementById("sl-companies");
+    const sl10k = document.getElementById("sl-10k");
+    const slInsiders = document.getElementById("sl-insiders");
+    const slBuffer = document.getElementById("sl-buffer");
+
+    function updateBudget() {
+      const c = Number(slCompanies.value);
+      const y = Number(sl10k.value);
+      const i = Number(slInsiders.value);
+      const b = Number(slBuffer.value);
+
+      document.getElementById("val-companies").textContent = c;
+      document.getElementById("val-10k").textContent = y;
+      document.getElementById("val-insiders").textContent = i;
+      document.getElementById("val-buffer").textContent = b;
+
+      const total = c * (y * 4 + i) + b;
+      const fill = document.getElementById("meter-fill");
+      const totalEl = document.getElementById("meter-total");
+      const verdictEl = document.getElementById("meter-verdict");
+
+      fill.style.width = Math.min(100, total) + "%";
+      totalEl.textContent = `${total} / 100 free calls`;
+
+      if (total <= 80) {
+        fill.style.background = "var(--green)";
+        verdictEl.style.color = "var(--green)";
+        verdictEl.textContent = "Fits in Free Plan";
+      } else if (total <= 100) {
+        fill.style.background = "var(--amber)";
+        verdictEl.style.color = "var(--amber)";
+        verdictEl.textContent = "Close to Limit — Save Everything";
+      } else {
+        fill.style.background = "var(--red)";
+        verdictEl.style.color = "var(--red)";
+        verdictEl.textContent = "Over 100 Free Calls";
+      }
+    }
+
+    [slCompanies, sl10k, slInsiders, slBuffer].forEach(el => el.addEventListener("input", updateBudget));
+    updateBudget();
+  </script>
+</body>
+</html>
